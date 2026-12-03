@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${hire.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <p class="lede" th:text="${hire.department}">Department</p>
+            <h1 th:text="${hire.name}">Taylor Kim</h1>
+            <p class="lede" th:text="${hire.roleTitle} + ' · starts ' + ${hire.startDate} + ' · manager ' + ${hire.manager}">Role</p>
+        </div>
+        <a class="btn secondary" th:href="@{/onboarding}">All checklists</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="card" style="margin-bottom: 16px;">
+        <div class="hire-row">
+            <div>
+                <div class="bar"><span th:style="'width:' + ${hire.percent} + '%'"></span></div>
+            </div>
+            <div>
+                <span class="pill" th:classappend="${'status-' + hire.status}" th:text="${hire.status.label}">In progress</span>
+                <div class="help" th:text="${hire.doneCount} + ' of ' + ${hire.totalCount} + ' done'">6 of 9</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" th:each="group : ${hire.tasksByArea()}">
+        <h2 th:text="${group.key.label}">Accounts</h2>
+        <ul class="checklist">
+            <li th:each="task : ${group.value}" th:classappend="${task.done} ? 'done' : ''">
+                <form th:action="@{/onboarding/{hireId}/tasks/{taskId}(hireId=${hire.id}, taskId=${task.id})}" method="post">
+                    <input type="hidden" name="status" th:value="${task.done} ? 'PENDING' : 'DONE'"/>
+                    <button type="submit" th:classappend="${task.done} ? 'secondary' : ''" th:text="${task.done} ? 'Undo' : 'Done'">Done</button>
+                </form>
+                <div>
+                    <div class="check-title" th:text="${task.title}">Create the directory account</div>
+                    <div class="help" th:text="${task.details}">Details</div>
+                    <div class="help" th:if="${task.done}" th:text="'Completed ' + ${task.completedLabel} + ' · ' + ${task.owner}">Completed</div>
+                </div>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

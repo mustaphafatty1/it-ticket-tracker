@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="fields">
+    <form th:action="@{${formAction}}" th:object="${form}" method="post">
+        <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" th:field="*{title}" maxlength="140"/>
+            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Required</p>
+        </div>
+        <div class="field">
+            <label for="description">What was found</label>
+            <textarea id="description" th:field="*{description}"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Required</p>
+        </div>
+        <div class="grid-2">
+            <div class="field">
+                <label for="ticketId">Linked ticket</label>
+                <select id="ticketId" th:field="*{ticketId}">
+                    <option value="">None</option>
+                    <option th:each="ticket : ${ticketChoices}" th:value="${ticket.id}"
+                            th:text="${ticket.number + ' · ' + ticket.title}">HD-0001</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="severity">Severity</label>
+                <select id="severity" th:field="*{severity}">
+                    <option th:each="item : ${priorities}" th:value="${item}" th:text="${item.label}">P3</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label for="rootCause">Root-cause category</label>
+            <select id="rootCause" th:field="*{rootCause}">
+                <option th:each="item : ${rootCauses}" th:value="${item}" th:text="${item.label}">Process</option>
+            </select>
+        </div>
+        <div class="field"><label for="why1">Why 1</label><input id="why1" type="text" th:field="*{why1}" maxlength="500"/></div>
+        <div class="field"><label for="why2">Why 2</label><input id="why2" type="text" th:field="*{why2}" maxlength="500"/></div>
+        <div class="field"><label for="why3">Why 3</label><input id="why3" type="text" th:field="*{why3}" maxlength="500"/></div>
+        <div class="field"><label for="why4">Why 4</label><input id="why4" type="text" th:field="*{why4}" maxlength="500"/></div>
+        <div class="field"><label for="why5">Why 5</label><input id="why5" type="text" th:field="*{why5}" maxlength="500"/></div>
+        <div class="field">
+            <label for="correctiveAction">Corrective action</label>
+            <textarea id="correctiveAction" th:field="*{correctiveAction}"></textarea>
+            <p class="help">Required before the defect can be closed.</p>
+        </div>
+        <button type="submit" th:text="${editing} ? 'Save defect' : 'Log defect'">Log defect</button>
+    </form>
+</div>
+</body>
+</html>

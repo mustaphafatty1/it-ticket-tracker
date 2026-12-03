@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New ticket')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>New ticket</h1>
+            <p class="lede">Set impact and urgency. Deskline calculates the priority and the resolution target.</p>
+        </div>
+    </div>
+    <div class="split">
+        <section class="card">
+            <form th:action="@{/tickets}" th:object="${form}" method="post">
+                <div class="field">
+                    <label for="title">Title</label>
+                    <input id="title" type="text" th:field="*{title}" maxlength="140"/>
+                    <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title is required</p>
+                </div>
+                <div class="field">
+                    <label for="description">What is happening</label>
+                    <textarea id="description" th:field="*{description}" maxlength="4000"></textarea>
+                    <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Required</p>
+                </div>
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" th:field="*{category}">
+                        <option th:each="item : ${categories}" th:value="${item}" th:text="${item.label}">Software</option>
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="impact">Impact</label>
+                        <select id="impact" th:field="*{impact}">
+                            <option th:each="item : ${impacts}" th:value="${item}" th:text="${item.label + ' — ' + item.description}">High</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="urgency">Urgency</label>
+                        <select id="urgency" th:field="*{urgency}">
+                            <option th:each="item : ${urgencies}" th:value="${item}" th:text="${item.label + ' — ' + item.description}">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="requester">Requester</label>
+                    <input id="requester" type="text" th:field="*{requester}" maxlength="80"/>
+                    <p class="error" th:if="${#fields.hasErrors('requester')}" th:errors="*{requester}">Required</p>
+                </div>
+                <div class="field">
+                    <label for="assignee">Assignee</label>
+                    <select id="assignee" th:field="*{assignee}">
+                        <option value="">Unassigned</option>
+                        <option th:each="name : ${technicians}" th:value="${name}" th:text="${name}">Alex Rivera</option>
+                    </select>
+                    <p class="help">Choosing a technician moves a new ticket to Triaged.</p>
+                </div>
+                <button type="submit">Open ticket</button>
+            </form>
+        </section>
+        <aside class="card">
+            <h2>How priority is chosen</h2>
+            <p class="help">You can walk an interviewer through this table. The same matrix is in <a th:href="@{/rules}">Rules</a> and in <code>TriageMatrix</code>.</p>
+            <table class="matrix">
+                <thead>
+                <tr>
+                    <th>Impact \ Urgency</th>
+                    <th>High</th>
+                    <th>Medium</th>
+                    <th>Low</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr><th>High</th><td>P1 · 4h</td><td>P2 · 8h</td><td>P3 · 24h</td></tr>
+                <tr><th>Medium</th><td>P2 · 8h</td><td>P3 · 24h</td><td>P4 · 72h</td></tr>
+                <tr><th>Low</th><td>P3 · 24h</td><td>P4 · 72h</td><td>P4 · 72h</td></tr>
+                </tbody>
+            </table>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

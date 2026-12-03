@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rules')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Triage, SLA, and workflow</h1>
+            <p class="lede">These tables are rendered from the same classes the unit tests cover.</p>
+        </div>
+    </div>
+
+    <section class="card" style="margin-bottom: 16px;">
+        <h2>Priority matrix</h2>
+        <p>Agents record impact and urgency. They do not pick a priority. Impact is how many people or services are affected. Urgency is how fast the work must move.</p>
+        <table class="matrix">
+            <thead>
+            <tr>
+                <th>Impact \ Urgency</th>
+                <th th:each="urgency : ${urgencies}" th:text="${urgency.label}">High</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${matrix}">
+                <th th:text="${row.impact.label}">High</th>
+                <td th:each="priority : ${row.priorities}">
+                    <span class="pill" th:classappend="${'priority-' + priority}" th:text="${priority.label + ' · ' + priority.resolutionHours + 'h'}">P1</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Resolution targets</h2>
+            <table>
+                <thead>
+                <tr><th>Priority</th><th>Clock hours</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="priority : ${targets}">
+                    <td><span class="pill" th:classappend="${'priority-' + priority}" th:text="${priority.label}">P1</span></td>
+                    <td class="num" th:text="${priority.resolutionHours}">4</td>
+                </tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>The clock starts when the ticket is opened and is measured in clock hours, not business hours.</li>
+                <li>Re-triage keeps the original open time and moves the due instant.</li>
+                <li>An open ticket at <strong th:text="${atRiskPercent}">75</strong>% of the target is <strong>at risk</strong>.</li>
+                <li>An open ticket at the due instant is <strong>breached</strong>.</li>
+                <li>A ticket resolved on or before the due instant has <strong>met</strong> the SLA. Resolving later is a breach.</li>
+                <li>Close does not change the result. The result uses the resolve time.</li>
+            </ul>
+        </section>
+        <section class="card">
+            <h2>What the dashboard counts</h2>
+            <p><strong>SLA compliance</strong> is met tickets divided by tickets whose outcome is known. A ticket is in that sample when it is resolved, closed, or still open and already breached. Open tickets that are still inside the window are left out.</p>
+            <p><strong>Mean time to resolve</strong> is the average clock time from open to resolved.</p>
+            <h2>Status workflow</h2>
+            <ul>
+                <li th:each="flow : ${flows}">
+                    <strong th:text="${flow.from.label}">New</strong>
+                    <span th:if="${#lists.isEmpty(flow.to)}"> — no further move</span>
+                    <span th:unless="${#lists.isEmpty(flow.to)}"> → </span>
+                    <span th:each="target, iter : ${flow.to}">
+                        <span th:text="${target.label}">In progress</span><span th:if="${!iter.last}">, </span>
+                    </span>
+                </li>
+            </ul>
+            <p class="help">Assigning an unassigned new ticket moves it to Triaged. Reopening clears the resolve time and puts the ticket back on the original clock.</p>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

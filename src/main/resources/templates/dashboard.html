@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Desk overview</h1>
+            <p class="lede">Open work, SLA risk, onboarding progress, and the root causes behind repeat issues.</p>
+        </div>
+        <a class="btn" th:href="@{/tickets/new}">New ticket</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="stats">
+        <article class="stat">
+            <span>Open tickets</span>
+            <strong th:text="${metrics.openTickets}">0</strong>
+        </article>
+        <article class="stat risk">
+            <span>At risk</span>
+            <strong th:text="${metrics.atRiskTickets}">0</strong>
+        </article>
+        <article class="stat bad">
+            <span>Breached</span>
+            <strong th:text="${metrics.breachedTickets}">0</strong>
+        </article>
+        <article class="stat good">
+            <span>SLA compliance</span>
+            <strong th:text="${metrics.complianceLabel}">n/a</strong>
+            <em th:text="${metrics.slaMetCount + ' met of ' + metrics.slaSampleSize + ' with an outcome'}">0 met</em>
+        </article>
+        <article class="stat">
+            <span>Mean time to resolve</span>
+            <strong th:text="${metrics.mttrLabel}">n/a</strong>
+            <em th:text="${metrics.resolvedTicketCount} + ' resolved'">0 resolved</em>
+        </article>
+    </section>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Open by priority</h2>
+            <table>
+                <thead>
+                <tr><th>Priority</th><th>Target</th><th>Open</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${metrics.openByPriority}">
+                    <td><span class="pill" th:classappend="${'priority-' + entry.key}" th:text="${entry.key.label}">P1</span></td>
+                    <td class="num" th:text="${entry.key.resolutionHours} + ' h'">4 h</td>
+                    <td class="num" th:text="${entry.value}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+        <section class="card">
+            <h2>Needs attention</h2>
+            <p class="empty" th:if="${#lists.isEmpty(attention)}">Nothing is at risk or breached.</p>
+            <table th:if="${!#lists.isEmpty(attention)}">
+                <thead>
+                <tr><th>Ticket</th><th>SLA</th><th>Clock</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${attention}">
+                    <td>
+                        <a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.number}">HD-0001</a>
+                        <div th:text="${ticket.title}">Title</div>
+                    </td>
+                    <td><span class="pill" th:classappend="${'sla-' + ticket.slaStatus}" th:text="${ticket.slaStatus.label}">Breached</span></td>
+                    <td class="clock" th:text="${ticket.timeLabel}">Overdue</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <div class="grid-2" style="margin-top: 16px;">
+        <section class="card">
+            <h2>Onboarding</h2>
+            <div th:each="hire : ${hires}" class="hire-row">
+                <div>
+                    <a th:href="@{/onboarding/{id}(id=${hire.id})}" th:text="${hire.name}">Taylor Kim</a>
+                    <div class="help" th:text="${hire.roleTitle} + ' · ' + ${hire.department}">Role</div>
+                    <div class="bar" th:title="${hire.percent} + '%'">
+                        <span th:style="'width:' + ${hire.percent} + '%'"></span>
+                    </div>
+                </div>
+                <div>
+                    <strong th:text="${hire.doneCount} + ' / ' + ${hire.totalCount}">0 / 9</strong>
+                    <div class="help" th:text="${hire.status.label}">In progress</div>
+                </div>
+            </div>
+        </section>
+        <section class="card">
+            <h2>Top root causes</h2>
+            <p class="empty" th:if="${#lists.isEmpty(metrics.topRootCauses)}">No defects logged yet.</p>
+            <table th:if="${!#lists.isEmpty(metrics.topRootCauses)}">
+                <thead>
+                <tr><th>Category</th><th>Defects</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="cause : ${metrics.topRootCauses}">
+                    <td th:text="${cause.rootCause.label}">Process</td>
+                    <td class="num" th:text="${cause.count}">1</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="help"><span th:text="${metrics.openDefects}">0</span> defects are still open or in review. <a th:href="@{/quality}">Open the log</a>.</p>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
