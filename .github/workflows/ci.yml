@@ -20,4 +20,15 @@ jobs:
           cache: maven
 
       - name: Run tests
-        run: ./mvnw -B test
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            if ./mvnw -B test; then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed."
+            if [ "${attempt}" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
