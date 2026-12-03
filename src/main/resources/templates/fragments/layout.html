@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${pageTitle} + ' · Deskline'">Deskline</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%2316324f' width='16' height='16'/%3E%3C/svg%3E"/>
+</head>
+<body>
+<header th:fragment="header" class="topbar">
+    <a class="brand" href="/" th:href="@{/}">
+        <span class="mark">DL</span>
+        <span>
+            <strong>Deskline</strong>
+            <small>IT help desk · onboarding · QC</small>
+        </span>
+    </a>
+    <nav>
+        <a th:href="@{/}" th:classappend="${nav == 'home'} ? 'active'">Dashboard</a>
+        <a th:href="@{/tickets}" th:classappend="${nav == 'tickets'} ? 'active'">Tickets</a>
+        <a th:href="@{/onboarding}" th:classappend="${nav == 'onboarding'} ? 'active'">Onboarding</a>
+        <a th:href="@{/quality}" th:classappend="${nav == 'quality'} ? 'active'">Quality</a>
+        <a th:href="@{/rules}" th:classappend="${nav == 'rules'} ? 'active'">Rules</a>
+    </nav>
+</header>
+
+<div th:fragment="flash">
+    <p class="flash ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="flash bad" th:if="${error}" th:text="${error}">Something needs attention.</p>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    Fictional demo for Northwind Field Services. Names, tickets, and defects are made up.
+    Data is stored in an in-memory H2 database and resets when the app stops.
+</footer>
+</body>
+</html>

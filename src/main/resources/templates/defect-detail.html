@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${defect.number})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <p class="lede" th:text="${defect.number}">QC-0001</p>
+            <h1 th:text="${defect.title}">Defect</h1>
+        </div>
+        <a class="btn secondary" th:href="@{/quality}">All defects</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="split">
+        <div class="stack">
+            <section class="card">
+                <div class="filters">
+                    <span class="pill" th:classappend="${'priority-' + defect.severity}" th:text="${defect.severity.label}">P1</span>
+                    <span class="pill" th:classappend="${'status-' + defect.status}" th:text="${defect.status.label}">Open</span>
+                    <span class="pill" th:text="${defect.rootCause.label}">Process</span>
+                </div>
+                <p th:text="${defect.description}">Description</p>
+                <dl class="kvs">
+                    <dt>Ticket</dt>
+                    <dd>
+                        <a th:if="${defect.ticketId != null}" th:href="@{/tickets/{id}(id=${defect.ticketId})}"
+                           th:text="${defect.ticketNumber + ' · ' + defect.ticketTitle}">HD-0001</a>
+                        <span th:if="${defect.ticketId == null}">Not linked</span>
+                    </dd>
+                    <dt>Detected</dt><dd th:text="${defect.detectedLabel}">time</dd>
+                    <dt>Closed</dt><dd th:text="${defect.closedLabel}">—</dd>
+                </dl>
+            </section>
+            <section class="card">
+                <h2>5 Whys</h2>
+                <p class="empty" th:if="${#lists.isEmpty(defect.whys())}">No chain recorded yet.</p>
+                <ol class="why" th:if="${!#lists.isEmpty(defect.whys())}">
+                    <li th:each="why : ${defect.whys()}" th:text="${why}">Why</li>
+                </ol>
+                <h2 style="margin-top: 18px;">Corrective action</h2>
+                <p th:text="${defect.correctiveAction == null ? 'Not written yet.' : defect.correctiveAction}">Action</p>
+            </section>
+            <section class="card" th:if="${defect.status.name() != 'CLOSED'}">
+                <h2>Update the log</h2>
+                <div th:replace="~{fragments/defect-fields :: fields}"></div>
+            </section>
+        </div>
+        <aside class="card">
+            <h2>Status</h2>
+            <p class="help" th:if="${defect.status.name() != 'CLOSED'}">Closing is blocked until a corrective action is saved.</p>
+            <form th:each="target : ${defect.allowedTransitions}" th:action="@{/quality/{id}/status(id=${defect.id})}" method="post" class="field">
+                <input type="hidden" name="status" th:value="${target}"/>
+                <button type="submit" th:text="${target.actionLabel}">Close</button>
+            </form>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

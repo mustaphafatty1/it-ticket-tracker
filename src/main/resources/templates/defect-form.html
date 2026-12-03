@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log a defect')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Log a defect</h1>
+            <p class="lede">Ask why until the cause is something the team can change. A category without a chain is just a label.</p>
+        </div>
+    </div>
+    <section class="card">
+        <div th:replace="~{fragments/defect-fields :: fields}"></div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

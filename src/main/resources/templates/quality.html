@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quality')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Defect and root-cause log</h1>
+            <p class="lede">Link a defect to the ticket that exposed it, record a 5 Whys chain, and close it only with a corrective action.</p>
+        </div>
+        <a class="btn" th:href="@{/quality/new}">Log a defect</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <section class="card">
+        <p class="empty" th:if="${#lists.isEmpty(defects)}">No defects logged yet.</p>
+        <table th:if="${!#lists.isEmpty(defects)}">
+            <thead>
+            <tr>
+                <th>Number</th>
+                <th>Defect</th>
+                <th>Ticket</th>
+                <th>Severity</th>
+                <th>Root cause</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="defect : ${defects}">
+                <td><a th:href="@{/quality/{id}(id=${defect.id})}" th:text="${defect.number}">QC-0001</a></td>
+                <td th:text="${defect.title}">Title</td>
+                <td>
+                    <a th:if="${defect.ticketId != null}" th:href="@{/tickets/{id}(id=${defect.ticketId})}" th:text="${defect.ticketNumber}">HD-0001</a>
+                    <span th:if="${defect.ticketId == null}">—</span>
+                </td>
+                <td><span class="pill" th:classappend="${'priority-' + defect.severity}" th:text="${defect.severity.label}">P1</span></td>
+                <td th:text="${defect.rootCause.label}">Process</td>
+                <td><span class="pill" th:classappend="${'status-' + defect.status}" th:text="${defect.status.label}">Open</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

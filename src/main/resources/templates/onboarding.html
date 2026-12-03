@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Onboarding')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>New-hire onboarding</h1>
+            <p class="lede">Each hire gets the same accounts, hardware, and access checklist. The hire is complete when every task is done.</p>
+        </div>
+        <a class="btn" th:href="@{/onboarding/new}">New checklist</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <section class="card">
+        <p class="empty" th:if="${#lists.isEmpty(hires)}">No checklists yet.</p>
+        <table th:if="${!#lists.isEmpty(hires)}">
+            <thead>
+            <tr>
+                <th>Hire</th>
+                <th>Role</th>
+                <th>Start</th>
+                <th>Manager</th>
+                <th>Progress</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hire : ${hires}">
+                <td><a th:href="@{/onboarding/{id}(id=${hire.id})}" th:text="${hire.name}">Taylor Kim</a></td>
+                <td>
+                    <div th:text="${hire.roleTitle}">Role</div>
+                    <div class="help" th:text="${hire.department}">Department</div>
+                </td>
+                <td class="num" th:text="${hire.startDate}">2026-01-01</td>
+                <td th:text="${hire.manager}">Manager</td>
+                <td style="min-width: 160px;">
+                    <div class="bar"><span th:style="'width:' + ${hire.percent} + '%'"></span></div>
+                    <div class="help" th:text="${hire.doneCount} + ' of ' + ${hire.totalCount}">0 of 9</div>
+                </td>
+                <td><span class="pill" th:classappend="${'status-' + hire.status}" th:text="${hire.status.label}">In progress</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${ticket.number})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <p class="lede" th:text="${ticket.number}">HD-0001</p>
+            <h1 th:text="${ticket.title}">Ticket title</h1>
+        </div>
+        <a class="btn secondary" th:href="@{/tickets}">All tickets</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="split">
+        <div class="stack">
+            <section class="card">
+                <p class="reason" th:text="${ticket.triageReason}">High impact + high urgency = P1.</p>
+                <div class="filters" style="margin-top: 12px;">
+                    <span class="pill" th:classappend="${'priority-' + ticket.priority}" th:text="${ticket.priority.label}">P1</span>
+                    <span class="pill" th:classappend="${'status-' + ticket.status}" th:text="${ticket.status.label}">In progress</span>
+                    <span class="pill" th:classappend="${'sla-' + ticket.slaStatus}" th:text="${ticket.slaStatus.label}">Breached</span>
+                    <span class="pill" th:text="${ticket.category.label}">Network</span>
+                </div>
+                <p th:text="${ticket.description}">Description</p>
+                <dl class="kvs">
+                    <dt>Requester</dt><dd th:text="${ticket.requester}">Riley Chen</dd>
+                    <dt>Assignee</dt><dd th:text="${ticket.assigneeLabel}">Alex Rivera</dd>
+                    <dt>Opened</dt><dd th:text="${ticket.createdLabel}">time</dd>
+                    <dt>Due</dt><dd th:text="${ticket.dueLabel}">time</dd>
+                    <dt>Resolved</dt><dd th:text="${ticket.resolvedLabel}">—</dd>
+                    <dt>Note</dt><dd th:text="${ticket.statusNote == null ? '—' : ticket.statusNote}">Note</dd>
+                </dl>
+            </section>
+
+            <section class="card" th:if="${!#lists.isEmpty(ticket.defects)}">
+                <h2>Linked defects</h2>
+                <ul class="checklist">
+                    <li th:each="defect : ${ticket.defects}">
+                        <span></span>
+                        <div>
+                            <a th:href="@{/quality/{id}(id=${defect.id})}" th:text="${defect.number + ' · ' + defect.title}">QC-0001</a>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <aside class="stack">
+            <section class="card">
+                <h2>SLA</h2>
+                <p><span class="pill" th:classappend="${'sla-' + ticket.slaStatus}" th:text="${ticket.slaStatus.label}">On track</span></p>
+                <p class="clock" th:text="${ticket.timeLabel}">2h left</p>
+                <p class="help">Target is <span th:text="${ticket.priority.resolutionHours}">4</span> clock hours from open. A ticket still open at 75% of that window is at risk. It breaches at the due time if it is still open, or if it was resolved after the due time.</p>
+            </section>
+
+            <section class="card">
+                <h2>Move status</h2>
+                <p class="help" th:if="${#lists.isEmpty(ticket.allowedTransitions)}">This ticket has no further moves.</p>
+                <form th:if="${!#lists.isEmpty(ticket.allowedTransitions)}" th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post">
+                    <div class="field">
+                        <label for="note">Note for this move</label>
+                        <input id="note" type="text" name="note" maxlength="500" placeholder="Optional"/>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" name="status" th:each="target : ${ticket.allowedTransitions}"
+                                th:value="${target}" th:text="${ticket.actionLabel(target)}">Start work</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" th:if="${ticket.status.name() != 'CLOSED'}">
+                <h2>Assignment</h2>
+                <form th:action="@{/tickets/{id}/assignment(id=${ticket.id})}" method="post">
+                    <div class="field">
+                        <label for="assignee">Technician</label>
+                        <select id="assignee" name="assignee">
+                            <option value="">Unassigned</option>
+                            <option th:each="name : ${technicians}" th:value="${name}" th:text="${name}"
+                                    th:selected="${name == ticket.assignee}">Alex Rivera</option>
+                        </select>
+                    </div>
+                    <button type="submit">Save assignment</button>
+                </form>
+            </section>
+
+            <section class="card" th:if="${ticket.status.name() != 'CLOSED'}">
+                <h2>Re-triage</h2>
+                <form th:action="@{/tickets/{id}/triage(id=${ticket.id})}" method="post">
+                    <div class="field">
+                        <label for="impact">Impact</label>
+                        <select id="impact" name="impact">
+                            <option th:each="item : ${impacts}" th:value="${item}" th:text="${item.label}"
+                                    th:selected="${item == ticket.impact}">High</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="urgency">Urgency</label>
+                        <select id="urgency" name="urgency">
+                            <option th:each="item : ${urgencies}" th:value="${item}" th:text="${item.label}"
+                                    th:selected="${item == ticket.urgency}">High</option>
+                        </select>
+                    </div>
+                    <button type="submit">Update triage</button>
+                    <p class="help">The due time is recalculated from the original open time, not from now.</p>
+                </form>
+            </section>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
